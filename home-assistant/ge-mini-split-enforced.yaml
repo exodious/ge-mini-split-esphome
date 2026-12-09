@@ -1,0 +1,166 @@
+# GE mini split enforced control, a Home Assistant package for esphome/ge-mini-split.yaml.
+# Load it from configuration.yaml:
+#   homeassistant:
+#     packages:
+#       ge_mini_split: !include ge-mini-split-enforced.yaml
+# Entity IDs assume the board's friendly name "Mini Split"; if yours differ, replace mini_split_ throughout.
+# A change sent from Home Assistant becomes its setting. A change from the
+# remote is a temporary override: with Enforced on, Home Assistant puts its
+# settings back when the override length runs out. With Enforced off, remote
+# changes simply stand. Both settings live on the split's board.
+# To remove all of it, delete this file and its line there, then restart.
+
+timer:
+  mini_split_override:
+    name: Mini split remote override
+    icon: mdi:remote
+    restore: true
+
+template:
+  # What Home Assistant last sent, per control. A remote change doesn't count
+  # unless Enforced is off. Turning Enforced on adopts what the split does now,
+  # and so does the first change after this file is first loaded.
+  - triggers:
+      - trigger: state
+        entity_id: &controls
+          - switch.mini_split_power
+          - select.mini_split_mode
+          - select.mini_split_fan
+          - number.mini_split_target_temperature
+          - switch.mini_split_vane_swing
+        not_from: [unavailable, unknown]
+        not_to: [unavailable, unknown]
+      - trigger: state
+        entity_id: switch.mini_split_enforced
+        to: "on"
+    actions:
+      - variables:
+          adopt_all: "{{ trigger.entity_id == 'switch.mini_split_enforced' }}"
+          # A change with no user and no automation behind it came from the split itself (the remote).
+          from_ha: >-
+            {{ trigger.to_state.context.user_id is not none
+               or trigger.to_state.context.parent_id is not none
+               or is_state('switch.mini_split_enforced', 'off') }}
+    sensor:
+      - name: Mini split Home Assistant settings
+        unique_id: mini_split_ha_settings
+        icon: mdi:home-assistant
+        state: >-
+          {% set e = 'select.mini_split_mode' %}
+          {% if adopt_all or this.attributes.get('mode') is none %}{{ states(e) }}
+          {% elif trigger.entity_id == e and from_ha %}{{ trigger.to_state.state }}
+          {% else %}{{ this.attributes.get('mode') }}{% endif %}
+        attributes:
+          power: >-
+            {% set e = 'switch.mini_split_power' %}
+            {% if adopt_all or this.attributes.get('power') is none %}{{ states(e) }}
+            {% elif trigger.entity_id == e and from_ha %}{{ trigger.to_state.state }}
+            {% else %}{{ this.attributes.get('power') }}{% endif %}
+          mode: >-
+            {% set e = 'select.mini_split_mode' %}
+            {% if adopt_all or this.attributes.get('mode') is none %}{{ states(e) }}
+            {% elif trigger.entity_id == e and from_ha %}{{ trigger.to_state.state }}
+            {% else %}{{ this.attributes.get('mode') }}{% endif %}
+          fan: >-
+            {% set e = 'select.mini_split_fan' %}
+            {% if adopt_all or this.attributes.get('fan') is none %}{{ states(e) }}
+            {% elif trigger.entity_id == e and from_ha %}{{ trigger.to_state.state }}
+            {% else %}{{ this.attributes.get('fan') }}{% endif %}
+          target: >-
+            {% set e = 'number.mini_split_target_temperature' %}
+            {% if adopt_all or this.attributes.get('target') is none %}{{ states(e) }}
+            {% elif trigger.entity_id == e and from_ha %}{{ trigger.to_state.state }}
+            {% else %}{{ this.attributes.get('target') }}{% endif %}
+          swing: >-
+            {% set e = 'switch.mini_split_vane_swing' %}
+            {% if adopt_all or this.attributes.get('swing') is none %}{{ states(e) }}
+            {% elif trigger.entity_id == e and from_ha %}{{ trigger.to_state.state }}
+            {% else %}{{ this.attributes.get('swing') }}{% endif %}
+
+  # For the heating control: while this is on, the split is the remote's, not Home Assistant's.
+  - binary_sensor:
+      - name: Mini split remote override
+        unique_id: mini_split_remote_override
+        icon: mdi:remote
+        state: "{{ is_state('timer.mini_split_override', 'active') }}"
+
+automation:
+  - id: mini_split_remote_change
+    alias: "Mini split: a remote change starts the override"
+    mode: queued
+    triggers:
+      - trigger: state
+        entity_id: *controls
+        not_from: [unavailable, unknown]
+        not_to: [unavailable, unknown]
+    conditions:
+      - "{{ trigger.to_state.context.user_id is none and trigger.to_state.context.parent_id is none }}"
+      - condition: state
+        entity_id: switch.mini_split_enforced
+        state: "on"
+    actions:
+      - action: timer.start
+        target:
+          entity_id: timer.mini_split_override
+        data:
+          duration: "{{ (states('number.mini_split_remote_override_length') | float(120) * 60) | int }}"
+
+  - id: mini_split_override_end
+    alias: "Mini split: the override ends, Home Assistant's settings go back"
+    mode: single
+    triggers:
+      - trigger: event
+        event_type: timer.finished
+        event_data:
+          entity_id: timer.mini_split_override
+    conditions:
+      - condition: state
+        entity_id: switch.mini_split_enforced
+        state: "on"
+    actions:
+      - variables:
+          s: sensor.mini_split_home_assistant_settings
+          power: "{{ state_attr(s, 'power') }}"
+          mode: "{{ state_attr(s, 'mode') }}"
+          fan: "{{ state_attr(s, 'fan') }}"
+          target: "{{ state_attr(s, 'target') | float(0) }}"
+          swing: "{{ state_attr(s, 'swing') }}"
+      # Power on first and off last, so the other settings land while it runs.
+      - if: "{{ power == 'on' and is_state('switch.mini_split_power', 'off') }}"
+        then:
+          - action: switch.turn_on
+            target: { entity_id: switch.mini_split_power }
+      - if: "{{ mode not in [none, ''] and mode != states('select.mini_split_mode') }}"
+        then:
+          - action: select.select_option
+            target: { entity_id: select.mini_split_mode }
+            data: { option: "{{ mode }}" }
+      - if: "{{ fan not in [none, ''] and fan != states('select.mini_split_fan') }}"
+        then:
+          - action: select.select_option
+            target: { entity_id: select.mini_split_fan }
+            data: { option: "{{ fan }}" }
+      - if: "{{ target > 0 and target != states('number.mini_split_target_temperature') | float(0) }}"
+        then:
+          - action: number.set_value
+            target: { entity_id: number.mini_split_target_temperature }
+            data: { value: "{{ target }}" }
+      - if: "{{ swing in ['on', 'off'] and not is_state('switch.mini_split_vane_swing', swing) }}"
+        then:
+          - action: "switch.turn_{{ swing }}"
+            target: { entity_id: switch.mini_split_vane_swing }
+      - if: "{{ power == 'off' and is_state('switch.mini_split_power', 'on') }}"
+        then:
+          - action: switch.turn_off
+            target: { entity_id: switch.mini_split_power }
+
+  - id: mini_split_enforced_off
+    alias: "Mini split: turning Enforced off ends the override"
+    triggers:
+      - trigger: state
+        entity_id: switch.mini_split_enforced
+        to: "off"
+    actions:
+      - action: timer.cancel
+        target:
+          entity_id: timer.mini_split_override
