@@ -1,0 +1,13 @@
+# ge-mini-split.yaml on an Adafruit QT Py ESP32-S3, no PSRAM (product 5426), through a level shifter.
+# Everything but the board and the UART pins comes from that file, including the device name:
+# two boards on one network need different names.
+# Never connect USB while the board is plugged into the split: flash it first, then update over Wi-Fi.
+packages:
+  base: !include ge-mini-split.yaml
+
+esp32:
+  board: adafruit_qtpy_esp32s3_nopsram
+
+uart:
+  tx_pin: GPIO37  # to the split: orange wire
+  rx_pin: GPIO35  # from the split: yellow wire

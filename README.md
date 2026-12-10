@@ -5,6 +5,7 @@ Local control of a GE ductless mini split from Home Assistant, without GE's app 
 Tested on a **GE ASYW24CRDDA1** wall-mounted indoor unit whose Wi-Fi module is a **GE WCATA008** (part 245D2232G003, FCC ID ZKJ-WCATA008). Other GE and Haier units with the same module should be close; the [SerialTap](https://github.com/tfindlay-au/SerialTap) project found the same bus on a Haier AS50QDFHRA.
 
 - `esphome/ge-mini-split.yaml`: the board's ESPHome firmware.
+- `esphome/ge-mini-split-qtpy.yaml`: the same firmware for an Adafruit QT Py ESP32-S3 (TX GPIO37, RX GPIO35). The parts and wiring below are for the FeatherS2 only.
 - `home-assistant/ge-mini-split-enforced.yaml`: an optional Home Assistant package that lets the remote make temporary changes (below).
 - `docs/wiring.png` (source `docs/wiring.svg`): the wiring.
 
