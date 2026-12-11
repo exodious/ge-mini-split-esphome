@@ -32,6 +32,7 @@ template:
         not_to: [unavailable, unknown]
       - trigger: state
         entity_id: switch.mini_split_enforced
+        from: "off"      # only a real turn-on adopts, not a restart
         to: "on"
     actions:
       - variables:
