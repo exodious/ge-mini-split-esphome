@@ -4,8 +4,8 @@ Local control of a GE ductless mini split from Home Assistant, without GE's app 
 
 Tested on a **GE ASYW24CRDDA1** wall-mounted indoor unit whose Wi-Fi module is a **GE WCATA008** (part 245D2232G003, FCC ID ZKJ-WCATA008). Other GE and Haier units with the same module should be close; the [SerialTap](https://github.com/tfindlay-au/SerialTap) project found the same bus on a Haier AS50QDFHRA.
 
-- `esphome/ge-mini-split.yaml`: the board's ESPHome firmware.
-- `esphome/ge-mini-split-qtpy.yaml`: the same firmware for an Adafruit QT Py ESP32-S3 (TX GPIO37, RX GPIO35). The parts and wiring below are for the FeatherS2 only.
+- `esphome/ge-mini-split-qtpy.yaml`: the board's ESPHome firmware, for an Adafruit QT Py ESP32-S3 (TX GPIO37, RX GPIO35). Flash this one.
+- `esphome/ge-mini-split.yaml`: the shared firmware this builds on; on its own it targets an Unexpected Maker FeatherS2 (TX GPIO43, RX GPIO44).
 - `home-assistant/ge-mini-split-enforced.yaml`: an optional Home Assistant package that lets the remote make temporary changes (below).
 - `docs/wiring.png` (source `docs/wiring.svg`): the wiring.
 
@@ -13,23 +13,26 @@ Tested on a **GE ASYW24CRDDA1** wall-mounted indoor unit whose Wi-Fi module is a
 
 | Part | Notes |
 |---|---|
-| Unexpected Maker FeatherS2 (ESP32-S2) | ESPHome board `um_feathers2`. TX is GPIO43, RX is GPIO44. Its 5 V pin (marked USB) takes 4.8 to 5.2 V and already blocks backfeed to USB, so don't add a diode. It is about the size of the original module. |
-| Adafruit 757 level shifter (BSS138, 4 channels) | The split's data lines are 5 V; the board's are 3.3 V. |
-| A five-pin JST XA header (B05B-XASK-1) | Optional: the split's plug fits it, so the original module can go back in. |
+| Adafruit QT Py ESP32-S3, 8 MB flash, no PSRAM ([5426](https://www.adafruit.com/product/5426)) | ESPHome board `adafruit_qtpy_esp32s3_nopsram`. Uses the 5V, GND, 3V, MOSI (GPIO35) and MISO (GPIO37) pads. |
+| SparkFun Logic Level Converter, Bi-Directional ([BOB-12009](https://www.sparkfun.com/products/12009)) | The split's data lines are 5 V; the board's are 3.3 V. Four BSS138 channels; two are used. |
+| 1N5817 Schottky diode | One, in the 5 V line to the QT Py's 5V pad, so the split and USB can't feed each other. |
+| A five-pin JST XA header (B05B-XASK-1) | The split's plug fits it, so the original module can go back in. |
 
 ## Wiring
 
-Unplug the Wi-Fi module and use its five-wire plug. Go by wire color; these are the colors on the tested unit's harness.
+Unplug the Wi-Fi module and use its five-wire plug. Go by wire color; these are the colors on the tested unit's harness. On the B05B-XASK-1 header the pins are 1 red, 2 orange, 3 yellow, 4 pink, 5 blue. Before powering, check that red lands on the 5 V pin.
+
+The BOB-12009 has two rows of six pins ([schematic](http://cdn.sparkfun.com/datasheets/BreakoutBoards/Logic_Level_Bidirectional.pdf)): HV1, HV2, HV, GND, HV3, HV4 on the 5 V side and LV1, LV2, LV, GND, LV3, LV4 on the 3.3 V side. Use both GND pins.
 
 | Wire | Split side | Connect to |
 |---|---|---|
-| Red | 5 V | Board 5 V (USB) pin, and the shifter's HV |
-| Orange | Data into the split | Shifter B2; shifter A2 to board TX (GPIO43) |
-| Yellow | Data out of the split | Shifter B1; shifter A1 to board RX (GPIO44) |
+| Red | 5 V | Shifter HV, and the 1N5817's anode; the diode's banded end goes to the QT Py 5V pad |
+| Orange | Data into the split | Shifter HV2; shifter LV2 to QT Py MISO pad (GPIO37, TX) |
+| Yellow | Data out of the split | Shifter HV1; shifter LV1 to QT Py MOSI pad (GPIO35, RX) |
 | Pink | Not used | Nothing |
-| Blue | Ground | Board GND and shifter GND |
+| Blue | Ground | Shifter GND (5 V side); shifter GND (3.3 V side) to QT Py GND |
 
-The shifter's LV goes to the board's 3V pin (not 3V3O).
+The shifter's LV goes to the QT Py's 3V pad.
 
 ![Wiring diagram](docs/wiring.png)
 
@@ -38,7 +41,7 @@ Flash the board over USB first, then unplug USB, and update it over Wi-Fi from t
 ## Setup
 
 1. Add `wifi_ssid`, `wifi_password`, `mini_split_api_key` and `mini_split_ota_password` to your ESPHome `secrets.yaml`.
-2. Flash `esphome/ge-mini-split.yaml` over USB, for example `esphome run esphome/ge-mini-split.yaml`, or install it from ESPHome Device Builder.
+2. Flash `esphome/ge-mini-split-qtpy.yaml` over USB, for example `esphome run esphome/ge-mini-split-qtpy.yaml`, or install it from ESPHome Device Builder.
 3. Wire it to the split as above. Home Assistant discovers it as "Mini Split".
 4. Optional: copy `home-assistant/ge-mini-split-enforced.yaml` next to Home Assistant's `configuration.yaml`, load it as a package (the file's header shows the lines), and restart Home Assistant.
 
