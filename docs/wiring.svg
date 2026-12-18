@@ -27,22 +27,22 @@
 <rect x="30" y="180" width="220" height="330" rx="10" fill="#f3f3f1" stroke="#555" stroke-width="3"/>
 <text x="30" y="162" font-size="24" text-anchor="start" font-weight="700" fill="#1a1a1a">Split’s plug (JST XA)</text>
 <rect x="42" y="214" width="14" height="32" fill="#d3202a"/>
-<text x="64" y="228" font-size="22" text-anchor="start" font-weight="700" fill="#1a1a1a">1 Red</text>
+<text x="64" y="228" font-size="22" text-anchor="start" font-weight="700" fill="#1a1a1a">Red</text>
 <text x="64" y="250" font-size="17" text-anchor="start" font-weight="400" fill="#444">5 V</text>
 <circle cx="250" cy="230" r="9" fill="#d3202a"/>
 <rect x="42" y="274" width="14" height="32" fill="#ee6c12"/>
-<text x="64" y="288" font-size="22" text-anchor="start" font-weight="700" fill="#1a1a1a">2 Orange</text>
+<text x="64" y="288" font-size="22" text-anchor="start" font-weight="700" fill="#1a1a1a">Orange</text>
 <text x="64" y="310" font-size="17" text-anchor="start" font-weight="400" fill="#444">data into split</text>
 <circle cx="250" cy="290" r="9" fill="#ee6c12"/>
 <rect x="42" y="334" width="14" height="32" fill="#e0a800"/>
-<text x="64" y="348" font-size="22" text-anchor="start" font-weight="700" fill="#1a1a1a">3 Yellow</text>
+<text x="64" y="348" font-size="22" text-anchor="start" font-weight="700" fill="#1a1a1a">Yellow</text>
 <text x="64" y="370" font-size="17" text-anchor="start" font-weight="400" fill="#444">data out of split</text>
 <circle cx="250" cy="350" r="9" fill="#e0a800"/>
 <rect x="42" y="394" width="14" height="32" fill="#e65a9c"/>
-<text x="64" y="408" font-size="22" text-anchor="start" font-weight="700" fill="#1a1a1a">4 Pink</text>
+<text x="64" y="408" font-size="22" text-anchor="start" font-weight="700" fill="#1a1a1a">Pink</text>
 <text x="64" y="430" font-size="17" text-anchor="start" font-weight="400" fill="#444">not used</text>
 <rect x="42" y="454" width="14" height="32" fill="#1f5fd0"/>
-<text x="64" y="468" font-size="22" text-anchor="start" font-weight="700" fill="#1a1a1a">5 Blue</text>
+<text x="64" y="468" font-size="22" text-anchor="start" font-weight="700" fill="#1a1a1a">Blue</text>
 <text x="64" y="490" font-size="17" text-anchor="start" font-weight="400" fill="#444">ground</text>
 <circle cx="250" cy="470" r="9" fill="#1f5fd0"/>
 <path d="M232 410H250M241 400V420" stroke="#e65a9c" stroke-width="6"/>

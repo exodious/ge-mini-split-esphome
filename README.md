@@ -20,7 +20,7 @@ Tested on a **GE ASYW24CRDDA1** wall-mounted indoor unit whose Wi-Fi module is a
 
 ## Wiring
 
-Unplug the Wi-Fi module and use its five-wire plug. Go by wire color; these are the colors on the tested unit's harness. On the B05B-XASK-1 header the pins are 1 red, 2 orange, 3 yellow, 4 pink, 5 blue. Before powering, check that red lands on the 5 V pin.
+Unplug the Wi-Fi module and use its five-wire plug. Go by wire color; these are the colors on the tested unit's harness. Before powering, check that red lands on the 5 V pin.
 
 The BOB-12009 has two rows of six pins ([schematic](http://cdn.sparkfun.com/datasheets/BreakoutBoards/Logic_Level_Bidirectional.pdf)): HV1, HV2, HV, GND, HV3, HV4 on the 5 V side and LV1, LV2, LV, GND, LV3, LV4 on the 3.3 V side. Use both GND pins.
 
